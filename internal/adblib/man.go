@@ -142,7 +142,14 @@ var DockerDoc = heredoc.Doc(`
       $ docker import /path/to/exampleimage.tgz
       $	sudo tar -c . | docker import --change "ENV DEBUG=true" - exampleimagedir
 
-      podman
+
+	  # Unkernel container ，按 Control + ] 退出
+	  npx unkernel --distro none --no-net
+
+	  npx unkernel --distro debian --data ./unkernel-data.img
+
+
+	  ## podman
 
       brew install simnalamburt/x/podman-apple-silicon
       podman machine init --cpus=2 --disk-size=20 --memory 1000
