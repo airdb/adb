@@ -18,6 +18,48 @@ https://github.com/airdb/adb/releases/latest/download/adb-linux-amd64.zip
 https://github.com/airdb/adb/releases/download/v1.0.0/adb
 ```
 
+## Network agent (macOS and Linux)
+
+Running `adb` or a regular command starts one background process per user
+and reuses it on later calls. Help flags, version flags, shell completion
+and agent management commands skip automatic startup. Set `ADB_NO_AGENT=1`
+to skip startup for a command. An agent startup failure prints a warning
+and lets the original command continue.
+
+```bash
+adb agent start
+adb agent ping     # prints pong if the local agent responds
+adb agent status   # reports PID and any configured listener
+adb agent stop
+adb agent run      # foreground, Ctrl-C to stop
+```
+
+The background process runs `adb agent run <log-file>`. Logs are under
+`~/.adb/agent-logs/`. The agent creates `~/.adb/` automatically and stores
+its socket and lock files there. By default the agent only listens on
+its Unix control socket. To forward a local TCP port, set both variables
+in your shell or in `~/.config/adb/env` before starting the agent.
+
+```bash
+export ADB_AGENT_GATEWAY=https://gateway.example.com:443
+export ADB_AGENT_PORT=15432
+export ADB_AGENT_TARGET=db.internal:5432
+```
+
+Replace the example gateway and target with your Airdb endpoints. The agent
+verifies the gateway certificate using the system trust store. For gateways
+that require Bearer authentication, set `ADB_AGENT_GATEWAY_TOKEN` in a private
+environment file. The agent sends it in the Proxy-Authorization header.
+Stop and start any existing agent to apply changes, including token rotation.
+Connect your client to `127.0.0.1:15432`.
+Port `0` selects a free port. Use `adb agent status` to see the address.
+Each local connection opens an HTTP/1.1 CONNECT tunnel over TLS. The gateway
+resolves the target hostname. A failed tunnel never falls back to direct TCP.
+Omit both gateway variables for direct TCP forwarding. A successful agent
+ping only confirms local readiness. Other users on the same host can also
+connect to the loopback port. Use the service's own authentication and TLS.
+The TLS tunnel ends at the gateway. Forwarding adds no system-wide routes.
+
 ## Cowsay
 
 `adb cowsay` supports the built-in figures and also recursively loads custom

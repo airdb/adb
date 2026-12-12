@@ -38,6 +38,7 @@ func Execute() {
 	initManCommand()
 	initLogin()
 	updateCmdInit()
+	initAgent()
 
 	if err := rootCmd.Execute(); err != nil {
 		os.Exit(1)
